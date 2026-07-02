@@ -5,7 +5,6 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
-    'Content-Type': 'application/json',
     Accept: 'application/json',
   },
 });
@@ -17,6 +16,18 @@ api.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+
+    // Se for FormData, configurar corretamente
+    if (config.data instanceof FormData) {
+      // Deixar navegador/Axios detectar Content-Type automaticamente para FormData
+      // NÃO tocar em Content-Type permite que o navegador configure multipart/form-data
+      delete config.headers['Content-Type'];
+      // Desabilitar transformação de dados para FormData
+      config.transformRequest = [(data) => data];
+    } else if (!config.headers['Content-Type']) {
+      config.headers['Content-Type'] = 'application/json';
+    }
+
     return config;
   },
   (error) => {
